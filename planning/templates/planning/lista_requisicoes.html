@@ -1,0 +1,79 @@
+{% extends 'planning/base.html' %}
+
+{% block title %}Requisições - Sistema de Planejamento de Materiais{% endblock %}
+
+{% block content %}
+<h1 style="color: #2c3e50; margin-bottom: 2rem;">Lista de Requisições</h1>
+
+<div class="card">
+    <form method="get" style="margin-bottom: 1rem;">
+        <select name="status" style="padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+            <option value="">Todos os Status</option>
+            {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if status_filtro == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="prioridade" style="padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+            <option value="">Todas as Prioridades</option>
+            {% for value, label in prioridade_choices %}
+            <option value="{{ value }}" {% if prioridade_filtro == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="btn">Filtrar</button>
+        <a href="{% url 'planning:lista_requisicoes' %}" class="btn">Limpar Filtros</a>
+    </form>
+
+    {% if requisicoes %}
+    <table>
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Solicitante</th>
+                <th>Departamento</th>
+                <th>Data Solicitação</th>
+                <th>Data Necessidade</th>
+                <th>Status</th>
+                <th>Prioridade</th>
+                <th>Itens</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requisicoes %}
+            <tr>
+                <td>{{ req.numero }}</td>
+                <td>{{ req.solicitante.username }}</td>
+                <td>{{ req.departamento }}</td>
+                <td>{{ req.data_solicitacao|date:"d/m/Y" }}</td>
+                <td>{{ req.data_necessidade|date:"d/m/Y" }}</td>
+                <td>
+                    {% if req.status == 'PENDENTE' %}
+                    <span class="badge badge-warning">{{ req.get_status_display }}</span>
+                    {% elif req.status == 'APROVADA' %}
+                    <span class="badge badge-success">{{ req.get_status_display }}</span>
+                    {% elif req.status == 'CANCELADA' %}
+                    <span class="badge badge-danger">{{ req.get_status_display }}</span>
+                    {% else %}
+                    <span class="badge badge-info">{{ req.get_status_display }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if req.prioridade == 'URGENTE' %}
+                    <span class="badge badge-danger">{{ req.get_prioridade_display }}</span>
+                    {% elif req.prioridade == 'ALTA' %}
+                    <span class="badge badge-warning">{{ req.get_prioridade_display }}</span>
+                    {% else %}
+                    <span class="badge badge-info">{{ req.get_prioridade_display }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ req.total_itens }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Nenhuma requisição encontrada.</p>
+    {% endif %}
+</div>
+{% endblock %}

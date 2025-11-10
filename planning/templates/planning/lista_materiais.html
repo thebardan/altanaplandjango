@@ -1,0 +1,49 @@
+{% extends 'planning/base.html' %}
+
+{% block title %}Materiais - Sistema de Planejamento de Materiais{% endblock %}
+
+{% block content %}
+<h1 style="color: #2c3e50; margin-bottom: 2rem;">Lista de Materiais</h1>
+
+<div class="card">
+    <form method="get" style="margin-bottom: 1rem;">
+        <input type="text" name="search" value="{{ search }}" placeholder="Buscar por código, nome ou descrição..."
+               style="padding: 0.5rem; width: 300px; border: 1px solid #ddd; border-radius: 4px;">
+        <button type="submit" class="btn">Buscar</button>
+        {% if search %}
+        <a href="{% url 'planning:lista_materiais' %}" class="btn">Limpar</a>
+        {% endif %}
+    </form>
+
+    {% if materiais %}
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nome</th>
+                <th>Categoria</th>
+                <th>Unidade</th>
+                <th>Preço Unitário</th>
+                <th>Estoque Mínimo</th>
+                <th>Fornecedor</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for material in materiais %}
+            <tr>
+                <td>{{ material.codigo }}</td>
+                <td>{{ material.nome }}</td>
+                <td>{{ material.categoria.nome }}</td>
+                <td>{{ material.get_unidade_display }}</td>
+                <td>R$ {{ material.preco_unitario }}</td>
+                <td>{{ material.estoque_minimo }}</td>
+                <td>{{ material.fornecedor_principal.nome|default:"Não definido" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Nenhum material encontrado.</p>
+    {% endif %}
+</div>
+{% endblock %}

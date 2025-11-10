@@ -1,0 +1,139 @@
+{% extends 'planning/base.html' %}
+
+{% block title %}Dashboard - Sistema de Planejamento de Materiais{% endblock %}
+
+{% block content %}
+<h1 style="color: #2c3e50; margin-bottom: 2rem;">Dashboard</h1>
+
+<div class="stats">
+    <div class="stat-card">
+        <h3>Total de Materiais</h3>
+        <p>{{ total_materiais }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Fornecedores</h3>
+        <p>{{ total_fornecedores }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Categorias</h3>
+        <p>{{ total_categorias }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Requisições Pendentes</h3>
+        <p style="color: #e67e22;">{{ requisicoes_pendentes }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Requisições Urgentes</h3>
+        <p style="color: #e74c3c;">{{ requisicoes_urgentes }}</p>
+    </div>
+</div>
+
+{% if materiais_estoque_baixo %}
+<div class="card">
+    <h2>Alertas de Estoque Baixo</h2>
+    <div class="alert alert-warning">
+        <strong>Atenção!</strong> {{ materiais_estoque_baixo|length }} material(is) com estoque abaixo do mínimo.
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Material</th>
+                <th>Estoque Atual</th>
+                <th>Estoque Mínimo</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in materiais_estoque_baixo %}
+            <tr>
+                <td>{{ item.material.codigo }}</td>
+                <td>{{ item.material.nome }}</td>
+                <td style="color: red; font-weight: bold;">{{ item.estoque_atual }}</td>
+                <td>{{ item.estoque_minimo }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Últimas Requisições</h2>
+    {% if ultimas_requisicoes %}
+    <table>
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Solicitante</th>
+                <th>Departamento</th>
+                <th>Data</th>
+                <th>Status</th>
+                <th>Prioridade</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in ultimas_requisicoes %}
+            <tr>
+                <td>{{ req.numero }}</td>
+                <td>{{ req.solicitante.username }}</td>
+                <td>{{ req.departamento }}</td>
+                <td>{{ req.data_solicitacao|date:"d/m/Y H:i" }}</td>
+                <td>
+                    {% if req.status == 'PENDENTE' %}
+                    <span class="badge badge-warning">{{ req.get_status_display }}</span>
+                    {% elif req.status == 'APROVADA' %}
+                    <span class="badge badge-success">{{ req.get_status_display }}</span>
+                    {% elif req.status == 'CANCELADA' %}
+                    <span class="badge badge-danger">{{ req.get_status_display }}</span>
+                    {% else %}
+                    <span class="badge badge-info">{{ req.get_status_display }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if req.prioridade == 'URGENTE' %}
+                    <span class="badge badge-danger">{{ req.get_prioridade_display }}</span>
+                    {% elif req.prioridade == 'ALTA' %}
+                    <span class="badge badge-warning">{{ req.get_prioridade_display }}</span>
+                    {% else %}
+                    <span class="badge badge-info">{{ req.get_prioridade_display }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Nenhuma requisição encontrada.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Últimas Movimentações de Estoque</h2>
+    {% if ultimas_movimentacoes %}
+    <table>
+        <thead>
+            <tr>
+                <th>Material</th>
+                <th>Tipo</th>
+                <th>Quantidade</th>
+                <th>Data</th>
+                <th>Usuário</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for mov in ultimas_movimentacoes %}
+            <tr>
+                <td>{{ mov.material.codigo }} - {{ mov.material.nome }}</td>
+                <td>{{ mov.get_tipo_movimentacao_display }}</td>
+                <td>{{ mov.quantidade }}</td>
+                <td>{{ mov.data_movimentacao|date:"d/m/Y H:i" }}</td>
+                <td>{{ mov.usuario.username }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Nenhuma movimentação encontrada.</p>
+    {% endif %}
+</div>
+{% endblock %}

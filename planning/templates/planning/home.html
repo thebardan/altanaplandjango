@@ -1,0 +1,41 @@
+{% extends 'planning/base.html' %}
+
+{% block title %}Início - Sistema de Planejamento de Materiais{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Bem-vindo ao Sistema de Planejamento de Materiais</h2>
+    <p>Este sistema permite gerenciar materiais, fornecedores, estoque e requisições de materiais.</p>
+
+    {% if user.is_authenticated %}
+    <p style="margin-top: 1rem;">
+        <a href="{% url 'planning:dashboard' %}" class="btn">Ir para o Dashboard</a>
+        <a href="{% url 'admin:index' %}" class="btn btn-success">Acessar Painel Administrativo</a>
+    </p>
+    {% else %}
+    <p style="margin-top: 1rem;">
+        <a href="{% url 'login' %}" class="btn">Fazer Login</a>
+    </p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Funcionalidades</h2>
+    <ul style="line-height: 2; margin-left: 2rem;">
+        <li><strong>Gestão de Materiais:</strong> Cadastro e controle de materiais com categorias e fornecedores</li>
+        <li><strong>Controle de Estoque:</strong> Movimentações de entrada, saída, ajuste e devolução</li>
+        <li><strong>Requisições:</strong> Sistema de solicitação de materiais com aprovação e acompanhamento</li>
+        <li><strong>Fornecedores:</strong> Cadastro completo de fornecedores</li>
+        <li><strong>Relatórios:</strong> Dashboard com estatísticas e alertas de estoque baixo</li>
+    </ul>
+</div>
+
+<div class="card">
+    <h2>Tecnologias</h2>
+    <ul style="line-height: 2; margin-left: 2rem;">
+        <li><strong>Django 5.2.8:</strong> Framework web Python</li>
+        <li><strong>SQLite:</strong> Banco de dados</li>
+        <li><strong>Django Admin:</strong> Interface administrativa completa</li>
+    </ul>
+</div>
+{% endblock %}
